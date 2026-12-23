@@ -3,7 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
-using UnityEngine.VFX;
+using UnityEngine.SceneManagement;
+using UnityEngine.EventSystems;
 
 // 1001= 1챕터보스
 // 2002= 2챕터 NPC
@@ -31,112 +32,123 @@ public class TalkManager : MonoBehaviour
 
     void Awake()
     {
-        if (Instance == null)
+        if (Instance != null && Instance != this)
         {
-            Instance = this;
-            // 씬이 바뀌어도 파괴되지 않게 유지
-            // 만약 TalkManager가 항상 Additive Load되는 씬이라면 이 코드는 생략할 수 있습니다.
-            // DontDestroyOnLoad(gameObject); 
+            Destroy(gameObject);
+            return;
         }
-        else
-        {
-            //Destroy(gameObject);
-        }
+
+        Instance = this;
         talkData = new Dictionary<int, string[]>();
         portraitData = new Dictionary<int, Sprite>();
-        
-
         GenerateData();
     }
 
     private void Start()
     {
-        // 시작화면 띄우기
         id = 1003;
-        isTalk = true;
-        isNPC = false;
-        talkPanel.SetActive(true);
-        Talk();
+        talkindex = 0;
         count = 0;
+        Talk();
+    }
 
-    }   
     private void Update()
     {
-        if(isNPC==true)
+        if (isTalk && Input.GetKeyDown(KeyCode.Space))
         {
-            NPC_NAME.gameObject.SetActive(true);
+            Talk();
         }
-        else
-        {
-            NPC_NAME.gameObject.SetActive(false);
-        }
-        if (isTalk)
-        {
-            GameManager.Instance.global_UI.SetActive(false);
-            if (Input.GetKeyUp(KeyCode.Space))
-            {
-                isNPC = true;
-                Talk();
-            }
-        }
-        else
-        {
-            talkPanel.SetActive(false);
-        }
-        
     }
+
     public void Talk()
     {
-
-        textAnim.SetTrigger("gogo");
-        talkPanel.SetActive(true);
-        talk.text= GetTalk(id, talkindex);
-        if (talk.text == null)
+        string line = GetTalk(id, talkindex);
+        if (line == null)
         {
-            talkindex = 0;
-            isTalk = false;
-            GameManager.Instance.global_UI.SetActive(true);
-            count = 0;
+            FinishTalk();
             return;
         }
+
+        isTalk = true;
+        talkPanel.SetActive(true);
+        SetGameplayUI(false);
+        textAnim.SetTrigger("gogo");
+
+        int separator = line.LastIndexOf(':');
+        int portraitIndex = -1;
+        isNPC = separator >= 0
+            && int.TryParse(line.Substring(separator + 1), out portraitIndex)
+            && portraitIndex >= 0
+            && portraitIndex < portraitArr.Length;
+
+        NPC_NAME.gameObject.SetActive(isNPC);
         if (isNPC)
         {
-            if(count==0)
+            if (count == 0)
             {
                 img_anim.SetTrigger("go_img");
                 count++;
             }
-            talk.text = talkData[id][talkindex].Split(':')[0];
-            portraitImg.sprite = portraitArr[int.Parse(talkData[id][talkindex].Split(':')[1])];
-            portraitImg.color = new Color(1, 1, 1, 1);//불투명
-            
+            talk.text = line.Substring(0, separator);
+            portraitImg.sprite = portraitArr[portraitIndex];
+            portraitImg.color = Color.white;
         }
         else
         {
-            talk.text = talkData[id][talkindex];
-
-            portraitImg.color = new Color(1, 1, 1, 0);//투명
+            talk.text = line;
+            portraitImg.color = new Color(1, 1, 1, 0);
         }
 
         talkindex++;
     }
 
+    private void FinishTalk()
+    {
+        talkindex = 0;
+        count = 0;
+        isTalk = false;
+        isNPC = false;
+        talkPanel.SetActive(false);
+        SetGameplayUI(true);
 
+        if (id == 1003 && gameObject.scene.name == "Mainmenu")
+        {
+            // Keep the dialogue UI available when a level starts a new conversation.
+            transform.SetParent(null, true);
+            DontDestroyOnLoad(gameObject);
+            if (EventSystem.current != null)
+            {
+                DontDestroyOnLoad(EventSystem.current.gameObject);
+            }
+            SceneManager.LoadScene("HELLTAKER", LoadSceneMode.Single);
+        }
+    }
+
+    private void SetGameplayUI(bool visible)
+    {
+        if (GameManager.Instance != null && GameManager.Instance.global_UI != null)
+        {
+            GameManager.Instance.global_UI.SetActive(visible);
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            Instance = null;
+        }
+    }
 
     public string GetTalk(int id, int talkIndex)
     {
-        if (talkIndex == talkData[id].Length)
+        if (!talkData.TryGetValue(id, out string[] lines) || talkIndex < 0 || talkIndex >= lines.Length)
         {
             return null;
         }
-        else
-        {
-
-            return talkData[id][talkIndex];//이놈이 실행되면 원하는 말이 나올것임 이녀석이 실행되기위해선?
-        }
-
-
+        return lines[talkIndex];
     }
+
 
     public Sprite Getportrait(int id, int portraitIndex)
     {

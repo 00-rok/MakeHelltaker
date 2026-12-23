@@ -6,9 +6,15 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/Chapter1.unity
-    guid: 2cda990e2423bbf4892e6590ba056729
-  - enabled: 0
+    path: Assets/Scenes/Mainmenu.unity
+    guid: 79ed31d7eba4ce84081b52763e7e5eba
+  - enabled: 1
     path: Assets/Scenes/HELLTAKER.unity
     guid: e0da928b942c19d46aa578acaf37b7a5
+  - enabled: 1
+    path: Assets/Scenes/Chapter1.unity
+    guid: 2cda990e2423bbf4892e6590ba056729
+  - enabled: 1
+    path: Assets/Scenes/Chapter2.unity
+    guid: 466db9271f6ce3340b3e3033ecb92474
   m_configObjects: {}

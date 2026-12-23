@@ -50,7 +50,7 @@ public class GameManager : MonoBehaviour
     {
         // 초기 UI 상태 설정
         targetObject.SetActive(false);
-        global_UI.SetActive(false);
+        global_UI.SetActive(TalkManager.Instance == null || !TalkManager.Instance.isTalk);
 
         // 게임 시작 시, 첫 번째 스테이지 씬을 Additive 모드로 로드합니다.
         if (stageData.Length > 0)

@@ -52,25 +52,26 @@ public class player : MonoBehaviour
         // ⭐ 사망 상태일 때는 입력 및 이동 로직 무시
         if (isDead) return;
 
-        if (transform.position == target_pos)
+        bool dialogueActive = TalkManager.Instance != null && TalkManager.Instance.isTalk;
+        if (!dialogueActive && transform.position == target_pos)
         {
-            if (Input.GetKeyDown(KeyCode.W))
+            if (Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow))
             {
                 dirVec = Vector3.up;
                 action();
             }
-            else if (Input.GetKeyDown(KeyCode.S))
+            else if (Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.DownArrow))
             {
                 dirVec = Vector3.down;
                 action();
             }
-            else if (Input.GetKeyDown(KeyCode.A))
+            else if (Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.LeftArrow))
             {
                 dirVec = Vector3.left;
                 spriter.flipX = true;
                 action();
             }
-            else if (Input.GetKeyDown(KeyCode.D))
+            else if (Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow))
             {
                 dirVec = Vector3.right;
                 spriter.flipX = false;
